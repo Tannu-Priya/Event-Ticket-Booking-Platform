@@ -145,23 +145,35 @@ export function EventsPage() {
               className="w-1/2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
             />
           </div>
-          <input
-            type="datetime-local"
-            aria-label="From date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-300 focus:border-indigo-500 focus:outline-none"
-          />
-          <input
-            type="datetime-local"
-            aria-label="To date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-300 focus:border-indigo-500 focus:outline-none"
-          />
+          <div className="flex flex-col">
+            <label htmlFor="filter-start-date" className="mb-1 text-xs text-slate-400">
+              From date
+            </label>
+            <input
+              id="filter-start-date"
+              type="datetime-local"
+              aria-label="From date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-300 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+          <div className="flex flex-col">
+            <label htmlFor="filter-end-date" className="mb-1 text-xs text-slate-400">
+              To date
+            </label>
+            <input
+              id="filter-end-date"
+              type="datetime-local"
+              aria-label="To date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-300 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="inline-flex items-center justify-center gap-2 self-end rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
           >
             <Search className="h-4 w-4" />
             <span>Apply Filters</span>
@@ -169,7 +181,7 @@ export function EventsPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700"
+            className="inline-flex items-center justify-center gap-2 self-end rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Reset</span>
