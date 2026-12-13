@@ -1,6 +1,6 @@
-# EventHub — Event Ticket Booking System (TDD Kata)
+# EVENTRA — 3D Event Ticket Booking Platform (TDD Kata)
 
-A full-stack Event Ticket Booking System built using **Test-Driven Development (Red → Green → Refactor)** with **Node.js, Express, TypeScript, SQLite (`better-sqlite3`), React, Vite, and Tailwind CSS**.
+A full-stack, futuristic 3D Event Ticket Booking System built using **Test-Driven Development (Red → Green → Refactor)** with **Node.js, Express, TypeScript, SQLite (`better-sqlite3`), React, Tailwind CSS, Three.js / React Three Fiber, Framer Motion, and GSAP**.
 
 ---
 
@@ -32,7 +32,7 @@ A full-stack Event Ticket Booking System built using **Test-Driven Development (
 | Database | SQLite (file-based via `better-sqlite3` with WAL mode & foreign keys) |
 | Auth | JSON Web Tokens (`jsonwebtoken`) + `bcryptjs` |
 | Backend Testing | Jest, Supertest, `ts-jest` |
-| Frontend | React 18, Vite, React Router, Tailwind CSS, Lucide Icons |
+| Frontend | React 18, Vite, React Router, Tailwind CSS, Three.js, React Three Fiber, Framer Motion, GSAP, Lucide Icons |
 | Frontend Testing | Vitest, React Testing Library, `@testing-library/user-event` |
 
 ---
@@ -153,6 +153,9 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for full test results and coverage metric
 ---
 
 ## Screenshots
+
+### 3D Hero Landing Page (EVENTRA)
+![EVENTRA 3D Hero Landing Page](./screenshots/hero-landing.png)
 
 ### Login Page
 ![Login Page](./screenshots/login.png)

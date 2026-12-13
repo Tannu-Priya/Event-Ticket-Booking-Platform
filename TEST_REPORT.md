@@ -36,24 +36,26 @@ This report documents the automated test suites executed after the final code ch
 ## 2. Frontend Test Suite (`Vitest + React Testing Library`)
 
 - **Command**: `cd frontend && npm test`
-- **Result**: **1 test file passed, 7 tests passed, 0 failed**
+- **Result**: **1 test file passed, 9 tests passed, 0 failed**
 - **Production Build**: `cd frontend && npm run build` (`tsc -b && vite build`) — **Passed cleanly**
 
 ### Frontend Test Cases Covered (`src/__tests__/EventHub.test.tsx`)
-1. `EventCard`: renders event details and enables "Book Tickets" for upcoming events with available seats.
-2. `EventCard`: disables booking button ("Sold Out") when `seatsAvailable === 0`.
-3. `EventCard`: disables booking button ("Event Started") when event `dateTime` is in the past.
-4. `BookingModal`: dynamically calculates total price as ticket quantity changes and submits booking payload.
-5. `MyBookingsPage`: displays "Cancel Booking" only for confirmed upcoming bookings and triggers cancellation API.
-6. `LoginPage`: submits credentials and renders backend error messages cleanly.
-7. `AdminDashboardPage`: renders admin event management view and creates a new event.
+1. `LandingPage`: renders EVENTRA 3D hero headline, subtitle, and primary CTAs (`Explore Events`, `How It Works`).
+2. `EventCard`: renders event details, `View Details` link, and enables "Book Tickets" for upcoming events with available seats.
+3. `EventCard`: disables booking button ("Sold Out") when `seatsAvailable === 0`.
+4. `EventCard`: disables booking button ("Event Started") when event `dateTime` is in the past.
+5. `EventDetailsPage`: renders event details and dynamically updates total price as quantity changes.
+6. `BookingModal`: dynamically calculates total price as ticket quantity changes and submits booking payload.
+7. `MyBookingsPage`: displays "Cancel Booking" only for confirmed upcoming bookings and triggers cancellation API.
+8. `LoginPage`: supports password visibility toggle, submits credentials, and renders backend error messages cleanly.
+9. `AdminDashboardPage`: renders admin event management view and creates a new event.
 
 ---
 
 ## 3. End-to-End Browser Verification
 
-Verified live in-browser across `http://localhost:5174/` (proxied to `http://localhost:5000/api`) with zero console errors and zero failed HTTP requests:
-- Demo user sign-in, upcoming events display, category filtering & reset
-- Multi-ticket booking with live seat decrement
-- Booking history review and cancellation with seat restoration
-- Demo admin sign-in, Admin Dashboard rendering, and seat top-up (`+10 seats`)
+Verified live in-browser across `http://localhost:5175/` (proxied to `http://localhost:5000/api`) with zero console errors and zero failed HTTP requests:
+- 3D Hero Landing Page with interactive Three.js / React Three Fiber holographic ticket WebGL canvas, floating cards, categories, and How It Works
+- Split-screen Login, Demo User sign-in, Event Discovery Spotlight carousel & filters, and Event Details quantity selector
+- Multi-ticket booking with live seat decrement and My Bookings digital ticket cards
+- Demo Admin sign-in, Admin KPI cards, analytics charts, and seat management

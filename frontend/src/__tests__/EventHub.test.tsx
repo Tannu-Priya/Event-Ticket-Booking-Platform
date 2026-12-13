@@ -1,11 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { AuthContext, AuthContextValue } from '../context/AuthContext';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
+import { EventDetailsPage } from '../pages/EventDetailsPage';
+import { LandingPage } from '../pages/LandingPage';
 import { LoginPage } from '../pages/LoginPage';
 import { MyBookingsPage } from '../pages/MyBookingsPage';
 import { api } from '../services/api';
@@ -19,7 +21,11 @@ function pastIso(days = 2): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 }
 
-function renderWithAuth(ui: React.ReactElement, authOverrides: Partial<AuthContextValue> = {}) {
+function renderWithAuth(
+  ui: React.ReactElement,
+  authOverrides: Partial<AuthContextValue> = {},
+  initialEntries: string[] = ['/']
+) {
   const value: AuthContextValue = {
     user: { id: 1, name: 'Alice', email: 'alice@test.com', role: 'user' },
     token: 'fake-jwt',
@@ -30,10 +36,24 @@ function renderWithAuth(ui: React.ReactElement, authOverrides: Partial<AuthConte
   };
   return render(
     <AuthContext.Provider value={value}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
     </AuthContext.Provider>
   );
 }
+
+describe('LandingPage', () => {
+  it('renders EVENTRA 3D hero headline, subtitle, and primary CTAs', () => {
+    renderWithAuth(<LandingPage />, { user: null, token: null });
+
+    expect(screen.getByText(/experience events/i)).toBeInTheDocument();
+    expect(screen.getByText(/beyond imagination\./i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/discover extraordinary events\. book unforgettable experiences\./i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /explore events/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /how it works/i })).toBeInTheDocument();
+  });
+});
 
 describe('EventCard', () => {
   const baseEvent: EventItem = {
@@ -47,15 +67,20 @@ describe('EventCard', () => {
     seatsAvailable: 20,
   };
 
-  it('displays event details and enables Book button for available upcoming events', async () => {
+  it('displays event details, View Details link, and enables Book button for upcoming events', async () => {
     const onBook = vi.fn();
-    render(<EventCard event={baseEvent} onBook={onBook} />);
+    render(
+      <MemoryRouter>
+        <EventCard event={baseEvent} onBook={onBook} />
+      </MemoryRouter>
+    );
 
     expect(screen.getByText('Indie Music Fest')).toBeInTheDocument();
     expect(screen.getByText('Sunset Park')).toBeInTheDocument();
     expect(screen.getByText('CON-01')).toBeInTheDocument();
     expect(screen.getByText('$45.00')).toBeInTheDocument();
     expect(screen.getByText(/20 seats left/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view details/i })).toHaveAttribute('href', '/events/1');
 
     const bookBtn = screen.getByRole('button', { name: /book tickets/i });
     expect(bookBtn).toBeEnabled();
@@ -64,15 +89,56 @@ describe('EventCard', () => {
   });
 
   it('disables Book button when event is sold out', () => {
-    render(<EventCard event={{ ...baseEvent, seatsAvailable: 0 }} onBook={vi.fn()} />);
+    render(
+      <MemoryRouter>
+        <EventCard event={{ ...baseEvent, seatsAvailable: 0 }} onBook={vi.fn()} />
+      </MemoryRouter>
+    );
     const bookBtn = screen.getByRole('button', { name: /sold out/i });
     expect(bookBtn).toBeDisabled();
   });
 
   it('disables Book button when event has already started', () => {
-    render(<EventCard event={{ ...baseEvent, dateTime: pastIso(1) }} onBook={vi.fn()} />);
+    render(
+      <MemoryRouter>
+        <EventCard event={{ ...baseEvent, dateTime: pastIso(1) }} onBook={vi.fn()} />
+      </MemoryRouter>
+    );
     const bookBtn = screen.getByRole('button', { name: /event started/i });
     expect(bookBtn).toBeDisabled();
+  });
+});
+
+describe('EventDetailsPage', () => {
+  it('renders event details and dynamically updates total price as quantity changes', async () => {
+    const sampleEvent: EventItem = {
+      id: 7,
+      eventCode: 'TECH-07',
+      name: 'AI Craft Summit',
+      venue: 'Quantum Hall',
+      category: 'conference',
+      dateTime: futureIso(12),
+      ticketPrice: 75,
+      seatsAvailable: 40,
+    };
+
+    const getSpy = vi.spyOn(api, 'getEvents').mockResolvedValue([sampleEvent]);
+
+    renderWithAuth(
+      <Routes>
+        <Route path="/events/:id" element={<EventDetailsPage />} />
+      </Routes>,
+      {},
+      ['/events/7']
+    );
+
+    expect(await screen.findByText('AI Craft Summit')).toBeInTheDocument();
+    expect(screen.getByText('Quantum Hall')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /increase tickets/i }));
+    expect(screen.getAllByText('$150.00').length).toBeGreaterThan(0);
+
+    getSpy.mockRestore();
   });
 });
 
@@ -161,12 +227,17 @@ describe('MyBookingsPage', () => {
 });
 
 describe('LoginPage', () => {
-  it('calls login with credentials and renders API errors', async () => {
+  it('supports password visibility toggle, calls login, and renders API errors', async () => {
     const loginMock = vi.fn().mockRejectedValue(new Error('Invalid email or password'));
     renderWithAuth(<LoginPage />, { user: null, token: null, login: loginMock });
 
+    const pwdInput = screen.getByLabelText(/^password$/i);
+    expect(pwdInput).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: /show password/i }));
+    expect(pwdInput).toHaveAttribute('type', 'text');
+
     await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-    await userEvent.type(screen.getByLabelText(/password/i), 'wrongpass');
+    await userEvent.type(pwdInput, 'wrongpass');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(loginMock).toHaveBeenCalledWith('test@example.com', 'wrongpass');
@@ -206,7 +277,7 @@ describe('AdminDashboardPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /create event/i }));
 
     await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText('Admin Gala')).toBeInTheDocument();
+    expect((await screen.findAllByText('Admin Gala')).length).toBeGreaterThan(0);
 
     listSpy.mockRestore();
     createSpy.mockRestore();
