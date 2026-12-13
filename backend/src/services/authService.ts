@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 import { BadRequestError, ConflictError, UnauthorizedError } from '../errors/AppError';
 import { UserRepository } from '../repositories/userRepository';
 import { AuthPayload, SafeUser, User } from '../types';
@@ -56,7 +57,7 @@ export class AuthService {
   }
 
   private buildAuthResult(user: User): AuthResult {
-    const secret = process.env.JWT_SECRET || 'dev-fallback-secret';
+    const secret = getJwtSecret();
     const payload: AuthPayload = {
       userId: user.id,
       email: user.email,

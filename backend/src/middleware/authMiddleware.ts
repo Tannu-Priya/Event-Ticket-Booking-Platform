@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
 import { AuthPayload } from '../types';
 
@@ -23,7 +24,7 @@ export function authenticate(
   }
 
   const token = authHeader.slice(7).trim();
-  const secret = process.env.JWT_SECRET || 'dev-fallback-secret';
+  const secret = getJwtSecret();
 
   try {
     const decoded = jwt.verify(token, secret) as AuthPayload;
