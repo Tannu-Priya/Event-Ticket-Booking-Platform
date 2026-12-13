@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
-import { BadRequestError } from '../errors/AppError';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
 import { EventService } from '../services/eventService';
+import { parsePositiveId } from '../utils/validation';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -47,7 +47,7 @@ export class EventController {
 
   update = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     try {
-      const id = this.parseEventId(req.params.id);
+      const id = parsePositiveId(req.params.id, 'event ID');
       const event = this.eventService.updateEvent(id, req.body);
       res.status(200).json(event);
     } catch (error) {
@@ -57,19 +57,11 @@ export class EventController {
 
   remove = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     try {
-      const id = this.parseEventId(req.params.id);
+      const id = parsePositiveId(req.params.id, 'event ID');
       this.eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (error) {
       next(error);
     }
   };
-
-  private parseEventId(rawId: string | string[]): number {
-    const id = Number(rawId);
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError('Invalid event ID');
-    }
-    return id;
-  }
 }
